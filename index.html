@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Учебный проект FireSafe — система пожаробезопасности и обнаружения газов в помещении на основе микроконтроллера.">
+  <title>FireSafe — система безопасности помещения</title>
+  <style>
+    :root {
+      --bg: #0b1220; --panel: #121d30; --panel2: #17243a;
+      --text: #edf3fb; --muted: #a9b8cb; --line: #2a3b54;
+      --red: #ff5b52; --orange: #ffad5c; --blue: #70b7ff; --green: #64d6a0;
+      --radius: 18px; --shadow: 0 18px 50px rgba(0,0,0,.24);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--text);
+      background: radial-gradient(circle at 80% 0%, #1a2a43 0, transparent 34%), var(--bg);
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: auto; }
+    header {
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px);
+      background: rgba(11,18,32,.88); border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display:flex; align-items:center; gap:10px; font-size: 21px; font-weight: 800; letter-spacing:.3px; }
+    .brand-mark { width:36px; height:36px; display:grid; place-items:center; border-radius:12px; background:linear-gradient(135deg,var(--red),var(--orange)); }
+    .brand-mark svg { width:22px; }
+    nav { display:flex; gap:22px; color:var(--muted); font-size:14px; }
+    nav a:hover { color:white; }
+    .menu-btn { display:none; border:1px solid var(--line); background:var(--panel); color:white; border-radius:10px; padding:8px 12px; }
+    .hero { padding: 82px 0 64px; display:grid; grid-template-columns: 1.08fr .92fr; gap:48px; align-items:center; }
+    .eyebrow { color:var(--orange); font-size:12px; font-weight:800; letter-spacing:2px; text-transform:uppercase; }
+    h1 { font-size: clamp(38px, 5vw, 62px); line-height:1.08; letter-spacing:-1.8px; margin:16px 0 20px; }
+    h1 span { color:var(--red); }
+    .lead { color:var(--muted); font-size:18px; max-width:620px; }
+    .actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; padding:12px 19px; border-radius:12px; font-weight:700; font-size:14px; border:1px solid transparent; transition:.2s; cursor:pointer; }
+    .btn-primary { background:linear-gradient(135deg,var(--red),#ff815a); color:#160f12; }
+    .btn-secondary { border-color:var(--line); background:rgba(255,255,255,.04); }
+    .btn:hover { transform:translateY(-2px); }
+    .hero-art { min-height:360px; border:1px solid var(--line); border-radius:28px; padding:26px; background:linear-gradient(145deg,#17263c,#0f192a); box-shadow:var(--shadow); position:relative; overflow:hidden; }
+    .hero-art:before { content:""; position:absolute; width:260px; height:260px; border-radius:50%; background:rgba(255,91,82,.12); filter:blur(8px); right:-65px; top:-80px; }
+    .house { width:100%; max-width:420px; display:block; margin:12px auto 0; position:relative; }
+    .status { position:absolute; left:25px; bottom:22px; display:flex; align-items:center; gap:9px; color:#d6e5f7; font-size:13px; background:#0b1525; border:1px solid var(--line); padding:9px 13px; border-radius:999px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 12px var(--green); }
+    section { padding:68px 0; }
+    .section-head { max-width:700px; margin-bottom:30px; }
+    h2 { font-size:clamp(28px,3.5vw,38px); line-height:1.2; margin:8px 0 12px; letter-spacing:-.7px; }
+    .section-head p, .muted { color:var(--muted); }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .card { background:linear-gradient(150deg,var(--panel),#101a2b); border:1px solid var(--line); border-radius:var(--radius); padding:23px; box-shadow:var(--shadow); }
+    .icon { width:46px; height:46px; display:grid; place-items:center; border-radius:14px; background:rgba(255,91,82,.12); color:var(--red); font-size:23px; margin-bottom:16px; }
+    .card h3 { margin:0 0 8px; font-size:18px; }
+    .card p { margin:0; color:var(--muted); font-size:14px; }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:stretch; }
+    .component-list { display:grid; gap:12px; }
+    .component { display:flex; gap:14px; align-items:flex-start; padding:15px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.025); }
+    .component b { display:block; margin-bottom:3px; }
+    .component small { color:var(--muted); font-size:13px; }
+    .chip { flex:0 0 40px; height:40px; border-radius:12px; display:grid; place-items:center; background:var(--panel2); color:var(--blue); font-weight:800; font-size:12px; }
+    .diagram { width:100%; display:block; margin-top:12px; }
+    .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; counter-reset:step; }
+    .step { padding:20px; border:1px solid var(--line); border-radius:16px; background:var(--panel); }
+    .step:before { counter-increment:step; content:"0" counter(step); color:var(--orange); font-weight:800; font-size:13px; letter-spacing:1px; }
+    .step h3 { font-size:16px; margin:10px 0 5px; }
+    .step p { margin:0; color:var(--muted); font-size:13px; }
+    .notice { border:1px solid rgba(255,173,92,.35); background:rgba(255,173,92,.08); border-radius:16px; padding:18px 20px; color:#ffe0bd; }
+    .notice strong { color:#fff1df; }
+    .spec-table { width:100%; border-collapse:collapse; overflow:hidden; border-radius:14px; }
+    .spec-table th,.spec-table td { padding:14px 16px; text-align:left; border-bottom:1px solid var(--line); }
+    .spec-table th { color:#fff; background:var(--panel2); font-size:13px; }
+    .spec-table td { color:var(--muted); font-size:14px; background:rgba(255,255,255,.02); }
+    .spec-table td:first-child { color:var(--text); font-weight:700; }
+    .about { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    .about p { color:var(--muted); }
+    footer { border-top:1px solid var(--line); padding:28px 0; color:var(--muted); font-size:13px; }
+    .footer-row { display:flex; justify-content:space-between; gap:15px; flex-wrap:wrap; }
+    .top { position:fixed; right:20px; bottom:20px; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:var(--red); color:#1b1010; font-weight:900; box-shadow:var(--shadow); opacity:0; pointer-events:none; transition:.2s; }
+    .top.show { opacity:1; pointer-events:auto; }
+    @media (max-width:850px) {
+      .hero,.two-col,.about { grid-template-columns:1fr; }
+      .hero { padding-top:55px; gap:28px; }
+      .grid { grid-template-columns:repeat(2,1fr); }
+      .steps { grid-template-columns:repeat(2,1fr); }
+      nav { display:none; position:absolute; top:72px; left:0; right:0; padding:18px 22px; background:#0b1220; border-bottom:1px solid var(--line); flex-direction:column; gap:14px; }
+      nav.open { display:flex; }
+      .menu-btn { display:block; }
+    }
+    @media (max-width:560px) {
+      .wrap { width:min(100% - 28px,1120px); }
+      .grid,.steps { grid-template-columns:1fr; }
+      .hero-art { min-height:280px; padding:15px; }
+      section { padding:52px 0; }
+      .spec-table th,.spec-table td { padding:10px 9px; font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">🔥</span> FireSafe</a>
+    <nav id="nav">
+      <a href="#about">О проекте</a><a href="#sensors">Компоненты</a><a href="#work">Как работает</a><a href="#safety">Безопасность</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-label="Открыть меню">Меню ☰</button>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero" id="home">
+    <div>
+      <div class="eyebrow">Учебный проект на основе микроконтроллера</div>
+      <h1>Безопасность помещения <span>под контролем</span></h1>
+      <p class="lead">FireSafe — концепция системы, которая контролирует признаки пожара и появления опасных газов, обрабатывает сигналы датчиков и предупреждает людей об угрозе.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#work">Узнать принцип работы</a>
+        <a class="btn btn-secondary" href="#sensors">Изучить компоненты</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-label="Иллюстрация системы безопасности дома">
+      <svg class="house" viewBox="0 0 480 320" role="img" aria-label="Дом с датчиками безопасности">
+        <defs>
+          <linearGradient id="roof" x1="0" x2="1"><stop stop-color="#ff765f"/><stop offset="1" stop-color="#ffb05e"/></linearGradient>
+          <linearGradient id="wall" x1="0" x2="1"><stop stop-color="#263d5b"/><stop offset="1" stop-color="#172940"/></linearGradient>
+        </defs>
+        <path d="M65 145 L240 28 L415 145" fill="none" stroke="url(#roof)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M95 137 V285 H385 V137 L240 43 Z" fill="url(#wall)" stroke="#66809e" stroke-width="3"/>
+        <rect x="205" y="194" width="70" height="91" rx="5" fill="#0b1525" stroke="#8ba4c2" stroke-width="3"/>
+        <rect x="125" y="165" width="55" height="48" rx="5" fill="#ffd28a" opacity=".9"/>
+        <path d="M152 165 V213 M125 189 H180" stroke="#30455e" stroke-width="4"/>
+        <rect x="300" y="165" width="55" height="48" rx="5" fill="#ffd28a" opacity=".9"/>
+        <path d="M327 165 V213 M300 189 H355" stroke="#30455e" stroke-width="4"/>
+        <circle cx="240" cy="115" r="19" fill="#0b1525" stroke="#70b7ff" stroke-width="4"/>
+        <path d="M230 116 Q240 99 250 116 Q240 132 230 116" fill="#70b7ff"/>
+        <path d="M240 96 V85 M222 101 L214 93 M258 101 L266 93" stroke="#70b7ff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M45 95 Q15 115 45 135 M30 78 Q-5 115 30 152" fill="none" stroke="#ffad5c" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+        <circle cx="45" cy="115" r="8" fill="#ff5b52"/>
+        <path d="M420 80 L420 116" stroke="#ff5b52" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="420" cy="130" r="8" fill="#ff5b52"/>
+        <path d="M405 65 Q420 50 435 65 M397 52 Q420 30 443 52" fill="none" stroke="#ff5b52" stroke-width="3" stroke-linecap="round"/>
+        <path d="M70 287 H410" stroke="#66809e" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <div class="status"><span class="dot"></span> Контроль датчиков активен (демонстрационная схема)</div>
+    </div>
+  </div>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">01 / О проекте</div>
+        <h2>Зачем нужна такая система?</h2>
+        <p>Опасная ситуация может развиваться незаметно. Автоматический контроль помогает раньше заметить тревожные признаки и своевременно подать сигнал.</p>
+      </div>
+      <div class="grid">
+        <article class="card"><div class="icon">🔥</div><h3>Обнаружение пожара</h3><p>Контроль появления пламени и повышения температуры как возможных признаков возгорания.</p></article>
+        <article class="card"><div class="icon">◉</div><h3>Контроль газа и дыма</h3><p>Датчик MQ-2 в учебном макете реагирует на дым и некоторые горючие газы.</p></article>
+        <article class="card"><div class="icon">🔔</div><h3>Оповещение</h3><p>При обнаружении опасного признака контроллер включает световую и звуковую сигнализацию.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="sensors">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">02 / Аппаратная часть</div>
+        <h2>Основные компоненты</h2>
+        <p>Каждый элемент выполняет отдельную задачу: измеряет параметр, обрабатывает данные или предупреждает об опасности.</p>
+      </div>
+      <div class="two-col">
+        <div class="component-list">
+          <div class="component"><div class="chip">МК</div><div><b>Arduino Uno</b><small>Микроконтроллерная плата. Получает сигналы датчиков и управляет системой.</small></div></div>
+          <div class="component"><div class="chip">MQ-2</div><div><b>Датчик газа и дыма</b><small>Реагирует на ряд горючих газов и дым. Не является универсальным газоанализатором.</small></div></div>
+          <div class="component"><div class="chip">DHT</div><div><b>DHT11</b><small>Измеряет температуру и относительную влажность воздуха.</small></div></div>
+          <div class="component"><div class="chip">IR</div><div><b>Датчик пламени</b><small>Регистрирует оптическое излучение, характерное для открытого пламени.</small></div></div>
+          <div class="component"><div class="chip">AL</div><div><b>Зуммер и светодиоды</b><small>Формируют звуковое и визуальное предупреждение.</small></div></div>
+        </div>
+        <div class="card">
+          <h3>Структурная схема</h3>
+          <p class="muted">Упрощённое представление взаимодействия основных блоков.</p>
+          <svg class="diagram" viewBox="0 0 520 340" role="img" aria-label="Датчики подключены к микроконтроллеру, который управляет сигнализацией">
+            <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="none" stroke="#70b7ff" stroke-width="1.5"/></marker></defs>
+            <rect x="10" y="25" width="150" height="78" rx="12" fill="#20334d" stroke="#52708f"/>
+            <text x="85" y="55" fill="#edf3fb" text-anchor="middle" font-size="15" font-weight="bold">Датчики</text><text x="85" y="78" fill="#a9b8cb" text-anchor="middle" font-size="12">MQ-2 / DHT11 / пламя</text>
+            <rect x="185" y="125" width="150" height="88" rx="12" fill="#263e5c" stroke="#70b7ff" stroke-width="2"/>
+            <text x="260" y="163" fill="#edf3fb" text-anchor="middle" font-size="16" font-weight="bold">Arduino Uno</text><text x="260" y="187" fill="#a9b8cb" text-anchor="middle" font-size="12">Обработка сигналов</text>
+            <rect x="360" y="25" width="150" height="78" rx="12" fill="#3b2932" stroke="#ff765f"/>
+            <text x="435" y="55" fill="#edf3fb" text-anchor="middle" font-size="15" font-weight="bold">Оповещение</text><text x="435" y="78" fill="#a9b8cb" text-anchor="middle" font-size="12">Звук / свет</text>
+            <path d="M160 65 L215 125" stroke="#70b7ff" stroke-width="2.5" marker-end="url(#arrow)" fill="none"/>
+            <path d="M305 125 L360 65" stroke="#70b7ff" stroke-width="2.5" marker-end="url(#arrow)" fill="none"/>
+            <rect x="185" y="255" width="150" height="62" rx="12" fill="#203c39" stroke="#64d6a0"/>
+            <text x="260" y="282" fill="#edf3fb" text-anchor="middle" font-size="14" font-weight="bold">Питание</text><text x="260" y="301" fill="#a9b8cb" text-anchor="middle" font-size="11">Стабильное напряжение</text>
+            <path d="M260 255 V215" stroke="#64d6a0" stroke-width="2.5" marker-end="url(#arrow)" fill="none"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">03 / Принцип действия</div>
+        <h2>Как работает FireSafe?</h2>
+        <p>Работа системы строится по циклу: измерение → анализ → принятие решения → оповещение.</p>
+      </div>
+      <div class="steps">
+        <article class="step"><h3>Сбор данных</h3><p>Датчики непрерывно или периодически измеряют параметры окружающей среды.</p></article>
+        <article class="step"><h3>Обработка</h3><p>Микроконтроллер считывает сигналы и проверяет их по заданному алгоритму.</p></article>
+        <article class="step"><h3>Определение угрозы</h3><p>Значения сравниваются с установленными порогами и условиями тревоги.</p></article>
+        <article class="step"><h3>Оповещение</h3><p>При тревоге включаются звуковой сигнал и световая индикация.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="specs">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">04 / Состав проекта</div>
+        <h2>Назначение оборудования</h2>
+      </div>
+      <div class="card" style="padding:0; overflow:hidden;">
+        <table class="spec-table">
+          <thead><tr><th>Компонент</th><th>Назначение</th><th>Тип сигнала / результата</th></tr></thead>
+          <tbody>
+            <tr><td>Arduino Uno</td><td>Управление и обработка данных</td><td>Цифровые и аналоговые входы/выходы</td></tr>
+            <tr><td>MQ-2</td><td>Обнаружение дыма и ряда горючих газов</td><td>Аналоговый / цифровой сигнал модуля</td></tr>
+            <tr><td>DHT11</td><td>Измерение температуры и влажности</td><td>Цифровые данные</td></tr>
+            <tr><td>Датчик пламени</td><td>Обнаружение оптического излучения пламени</td><td>Обычно цифровой сигнал</td></tr>
+            <tr><td>Зуммер, LED</td><td>Звуковая и световая сигнализация</td><td>Оповещение пользователя</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">05 / Важное замечание</div>
+        <h2>Ограничения и безопасность</h2>
+      </div>
+      <div class="about">
+        <div class="card">
+          <h3>Учебный макет — не замена сертифицированной системе</h3>
+          <p>Arduino и недорогие датчики подходят для демонстрации принципов автоматизации и обучения. Такой макет нельзя считать полноценной пожарной сигнализацией или сертифицированным газоанализатором.</p>
+          <p>Для реальных объектов применяют оборудование, соответствующее обязательным требованиям, а проектирование и монтаж выполняют специалисты.</p>
+        </div>
+        <div class="notice">
+          <strong>Если вы подозреваете утечку газа:</strong>
+          <ul>
+            <li>не зажигайте огонь и не курите;</li>
+            <li>не включайте и не выключайте электроприборы;</li>
+            <li>покиньте опасную зону;</li>
+            <li>из безопасного места вызовите аварийную газовую службу.</li>
+          </ul>
+          Не проводите испытания самодельного макета выпуском горючего газа или созданием открытого пламени.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="author">
+    <div class="wrap">
+      <div class="card">
+        <div class="eyebrow">Учебная работа</div>
+        <h2>О проекте FireSafe</h2>
+        <p class="muted">Сайт создан в рамках учебного проекта по теме «Система пожаробезопасности и обнаружения газов в помещении на основе микроконтроллера».</p>
+        <p class="muted">Автор: ____________________ &nbsp; Группа: ____________________</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <span>© 2026 FireSafe — учебный проект</span>
+    <span>HTML · CSS · JavaScript</span>
+  </div>
+</footer>
+<a class="top" id="toTop" href="#home" aria-label="Наверх">↑</a>
+<script>
+  const menuBtn = document.getElementById('menuBtn');
+  const nav = document.getElementById('nav');
+  menuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => nav.classList.remove('open')));
+  const toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', () => toTop.classList.toggle('show', window.scrollY > 450));
+</script>
+</body>
+</html>
